@@ -2,12 +2,13 @@ package com.finsight.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
-import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 import com.finsight.repository.TransactionRepository;
 import com.finsight.repository.UserRepository;
 
+import org.springframework.lang.NonNull;
 import jakarta.transaction.Transactional;
 
 import com.finsight.entity.Transaction;
@@ -41,10 +42,11 @@ public class TransactionService {
         return userRepo.findById(userId).orElseThrow(() -> new IllegalArgumentException("User Not Found: "+userId));    
     }
 
+    @NonNull
     private Transaction getTransactionById(Long transactionId) {
         if(transactionId == null || transactionId <= 0)
             throw new IllegalArgumentException("Invalid Transaction ID: ");
-        return tranRepo.findById(transactionId).orElseThrow( () -> new IllegalArgumentException("Transaction Not Found: "+ transactionId));
+        return Objects.requireNonNull( tranRepo.findById(transactionId).orElseThrow( () -> new IllegalArgumentException("Transaction Not Found: "+ transactionId)));
     }
 
     private void validateTransactionOwnership(Long userId, Transaction transaction) {
@@ -74,3 +76,4 @@ public class TransactionService {
         tranRepo.delete(transaction);
     }
 }
+
