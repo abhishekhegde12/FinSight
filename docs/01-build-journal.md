@@ -38,9 +38,25 @@ These are suggested checks. This documentation session reviewed source only.
 
 Source review confirmed that both private lookup helpers reject null and nonpositive IDs before calling findById. The new getTransactionById helper has no caller yet. Check present and missing IDs when wiring it into a service operation. Global exception handling is deferred until after CRUD.
 
+## Dec 27, 2026 — First update draft
+
+Source review confirmed that updateTransaction now calls getTransactionById. The private draft loads a user and saves the unchanged transaction. Next, make the method public and transactional, check ownership before editing, and apply the editable fields. No runtime tests yet.
+
+### Follow-up review
+
+Added User.getUserId() and made updateTransaction public and transactional. The service compares owner IDs with equals before copying amount, description and date. Category and type stay unchanged. Decide which fields are editable and validate required inputs before assigning them. Test a different owner and confirm the stored row stays unchanged.
+
+The next draft returns the managed entity directly and skips null amounts and dates. Source review found two remaining issues. Test a missing description for null safety and a separately constructed BigDecimal("0.00") for numeric zero handling.
+
+Follow-up source review confirmed that compareTo accepts only positive amounts and the description guard now checks for null before calling isBlank(). Null and blank descriptions preserve the existing value. Runtime tests remain pending.
+
+### Delete review
+
+The corrected method passes the loaded transaction to delete. Update and delete now call a shared throwing guard before any change. Maven compile reported up-to-date classes. javap confirmed both calls. A temporary Java test using a repository stub verified that an owner could edit the description and request deletion, while a different user triggered exceptions without changing the entity or calling delete. Database persistence remains untested.
+
 ## Next milestones
 
-- Finish reads by ID, update and delete with ownership checks.
+- Add permanent regression tests and scope reads to the requesting user.
 - Agree on the form fields and API contract. Add request and response DTOs, validation, controller, exception handling and authenticated user resolution.
 - Test the API, connect Angular and confirm a saved transaction survives a page reload.
 

@@ -68,6 +68,24 @@ One user can own many transactions. Transaction.user owns the foreign key throug
 
 Both private helpers check for null first. Short-circuit evaluation skips numeric unboxing when the ID is null. For positive IDs, findById returns an Optional. If a row exists, orElseThrow returns the entity. If empty, it calls the supplied lambda to create the exception. A transaction ID alone does not establish ownership. For a user-facing read, scope the lookup to the authenticated user.
 
+## Updating a transaction
+
+Finding a user and a transaction separately proves that both exist. The service now uses User.getUserId() and Long.equals to compare the supplied user's ID with the stored owner's ID before editing. The API must derive the requesting ID from the authenticated identity. Long.equals compares numeric values while == between two Long references checks object identity.
+
+When a caller enters the public transactional update method through the Spring proxy, the lookup and edits share a persistence context. Hibernate detects changes to managed fields at flush. The method now returns that entity directly. For partial updates, check a nullable description before calling isBlank(). Use BigDecimal.signum() to distinguish negative, zero and positive amounts regardless of scale. Comparing object references with != cannot reliably detect zero.
+
+The update method uses `amount.compareTo(BigDecimal.ZERO) > 0`, so zero or negative input leaves the stored amount unchanged. For nullable text, `description != null && !description.isBlank()` works because Java skips the right operand when the left is false.
+
+FinSight now applies this guard in updateTransaction. Omitting the description or submitting whitespace preserves the stored text. Clearing it would require a separate convention.
+
+## Deleting a transaction
+
+The lookup validates the ID and loads a managed transaction. Ownership mismatch throws IllegalArgumentException. TransactionRepository inherits delete(T) and deleteById(ID) from CrudRepository. With JpaRepository<Transaction, Long>, use `delete(transaction)` for the loaded entity or `deleteById(transactionId)` for its Long ID. A future controller must obtain the requesting ID from the authenticated identity.
+
+## Shared ownership check
+
+Update and delete call the private void helper `validateTransactionOwnership` before mutation. It compares the stored owner ID with the supplied ID and throws IllegalArgumentException on mismatch. Both callers obtain the transaction from a lookup that throws if missing. The caller must supply a trusted ID. The service's unrestricted list method needs separate access control before exposure.
+
 ## Interview practice
 
 **What does Java pass into createTransaction?** Java passes a copy of each argument's value. For a Transaction, that value is a reference. Calling setUser on the supplied object changes the object the caller can see. Creating a separate Transaction with new copies none of the original fields. Neither operation alone inserts a database row.

@@ -33,4 +33,8 @@ public class User {
 
     @Column(name = "updated_time")
     private LocalDateTime updatedTime;
+
+    public Long getUserId() {
+        return this.userId;
+    }
 }

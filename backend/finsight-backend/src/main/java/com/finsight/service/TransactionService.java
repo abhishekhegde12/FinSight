@@ -1,7 +1,9 @@
 package com.finsight.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 import com.finsight.repository.TransactionRepository;
 import com.finsight.repository.UserRepository;
@@ -45,4 +47,30 @@ public class TransactionService {
         return tranRepo.findById(transactionId).orElseThrow( () -> new IllegalArgumentException("Transaction Not Found: "+ transactionId));
     }
 
+    private void validateTransactionOwnership(Long userId, Transaction transaction) {
+        if(! transaction.getUser().getUserId().equals(userId))
+            throw new IllegalArgumentException("User- "+userId+" is not Authorized for respective Transaction");
+    }
+
+    @Transactional
+    public Transaction updateTransaction(Long userId, Long transactionId, Transaction updateTransaction) {
+        Transaction extTransaction = getTransactionById(transactionId);
+
+        validateTransactionOwnership(userId, extTransaction);
+        if(updateTransaction.getAmount() != null && updateTransaction.getAmount().compareTo(BigDecimal.ZERO) > 0) 
+            extTransaction.setAmount(updateTransaction.getAmount());
+        if(updateTransaction.getDescription() != null && ! updateTransaction.getDescription().isBlank())
+            extTransaction.setDescription(updateTransaction.getDescription());
+        if(updateTransaction.getTransactionDate() != null)
+            extTransaction.setTransactionDate(updateTransaction.getTransactionDate());
+        
+        return extTransaction;
+    }
+
+    @Transactional 
+    public void deleteTransaction(Long userId, Long transactionId) {
+        Transaction transaction = getTransactionById(transactionId);
+        validateTransactionOwnership(userId, transaction);
+        tranRepo.delete(transaction);
+    }
 }
