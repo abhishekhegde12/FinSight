@@ -45,6 +45,10 @@ One user can own many transactions. Transaction.user owns the foreign key throug
 
 `getUserById` runs first. If it throws, execution stops before the setter. On success, `transaction.setUser(user)` sets the owning side of the relationship in memory. The method now returns `tranRepo.save(transaction)`. For this generated primitive long ID, zero indicates a new entity. Spring Data JPA uses persist for new entities and merge otherwise. Merge can return a different managed instance, which explains why the method returns the repository result. The service now uses jakarta.transaction.Transactional on createTransaction. Spring can apply this boundary through its proxy.
 
+## Create request DTO
+
+The draft carries amount, transaction type, category, description and transaction date. The TransactionType enum limits Java values to INCOME and EXPENSE. A missing value can still be null, so the request needs a separate required-field constraint. The planned JSON property is `type`. Identity, ownership and timestamps stay outside the create request.
+
 ## Proposed end-to-end write path
 
 1. Angular validates the form. A future Angular service uses HttpClient to POST JSON. Subscribe to the Observable and navigate after success. Keep the form available on failure.

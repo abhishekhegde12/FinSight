@@ -54,6 +54,10 @@ Follow-up source review confirmed that compareTo accepts only positive amounts a
 
 The corrected method passes the loaded transaction to delete. Update and delete now call a shared throwing guard before any change. Maven compile reported up-to-date classes. javap confirmed both calls. A temporary Java test using a repository stub verified that an owner could edit the description and request deletion, while a different user triggered exceptions without changing the entity or calling delete. Database persistence remains untested.
 
+## Dec 29, 2026 — Create request DTO
+
+Added five input fields and imported TransactionType and LocalDate. Maven recompiled all nine backend sources successfully. The class and filename still begin with lowercase c. Align the transactionType field with the planned API name type before adding validation.
+
 ## Next milestones
 
 - Add permanent regression tests and scope reads to the requesting user.
