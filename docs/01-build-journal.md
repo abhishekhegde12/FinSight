@@ -58,6 +58,14 @@ The corrected method passes the loaded transaction to delete. Update and delete 
 
 Added five input fields and imported TransactionType and LocalDate. Maven recompiled all nine backend sources successfully. The class and filename still begin with lowercase c. Align the transactionType field with the planned API name type before adding validation.
 
+## Dec 30, 2026 — Validation review
+
+The DTO now uses CreateTransactionRequest and type. A Java 21 compilation and a temporary Hibernate Validator test showed that null amount and category fail validation and null description is allowed. The enum and date raised HV000030 because @NotEmpty has no validator for those types. Replace both with @NotNull and add numeric and length limits. Git still records the lowercase filename.
+
+Follow-up compilation succeeded. Of 17 temporary field checks, 15 passed across amount, date, category and description. Both null and EXPENSE triggered HV000030 on type. Replace the remaining @NotEmpty with @NotNull and remove the unused import.
+
+Removed the incompatible @NotEmpty annotation and import. The Java 21 DTO compiled and all 17 temporary Hibernate Validator field checks passed, including missing type and EXPENSE. HTTP request validation remains untested.
+
 ## Next milestones
 
 - Add permanent regression tests and scope reads to the requesting user.

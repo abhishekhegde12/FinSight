@@ -49,6 +49,14 @@ One user can own many transactions. Transaction.user owns the foreign key throug
 
 The draft carries amount, transaction type, category, description and transaction date. The TransactionType enum limits Java values to INCOME and EXPENSE. A missing value can still be null, so the request needs a separate required-field constraint. The planned JSON property is `type`. Identity, ownership and timestamps stay outside the create request.
 
+### Choosing validation constraints
+
+Use `@NotNull` for a required enum or date. `@NotEmpty` checks length or size on text, collections, maps and arrays. `@NotBlank` also rejects whitespace-only text. Java can compile a mismatched constraint that raises UnexpectedTypeException during validation. Pair `@Positive` and `@Digits(integer = 8, fraction = 2)` with `@NotNull` for the amount. `@Size` allows null, so it can cap optional descriptions at 255 characters.
+
+The amount constraints have separate jobs. `@Positive` and `@Digits` accept null, so `@NotNull` enforces presence. A mismatched enum constraint can fail even for a valid value such as EXPENSE because the provider cannot select a validator for the declared type.
+
+CreateTransactionRequest now uses `@NotNull` alone for type. Hibernate Validator rejected null and accepted EXPENSE. Once the controller exists, test unknown enum names separately because JSON conversion happens before Bean Validation.
+
 ## Proposed end-to-end write path
 
 1. Angular validates the form. A future Angular service uses HttpClient to POST JSON. Subscribe to the Observable and navigate after success. Keep the form available on failure.
